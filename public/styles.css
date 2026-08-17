@@ -1,0 +1,232 @@
+:root {
+  --bg: #0d0f13;
+  --panel: #171a21;
+  --border: #262b35;
+  --text: #e8eaed;
+  --muted: #8b93a3;
+  --accent: #d8b45a;
+  --error: #e0655f;
+  --ok: #6bbf7b;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, sans-serif;
+  padding: max(1.5rem, env(safe-area-inset-top)) 1.25rem 2rem;
+}
+
+#app {
+  max-width: 34rem;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: 1.35rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin: 0 0 1.25rem;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Live view of the board. Tiles are square-ish and sized to fit whatever
+   column count the device reports, so a 15-wide Note and a 22-wide flagship
+   both fill the width without overflowing. */
+.board-wrap {
+  margin-bottom: 1.75rem;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 15), 1fr);
+  gap: 2px;
+  padding: 6px;
+  background: #05060a;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  aspect-ratio: auto;
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 3 / 4;
+  background: #16181e;
+  border-radius: 2px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(0.5rem, 2.4vw, 0.95rem);
+  color: #f4f1e8;
+  /* The seam across the middle of a real split-flap tile. */
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(50% - 1px),
+    #05060a calc(50% - 1px),
+    #05060a calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
+}
+
+.tile.chip {
+  background-image: none;
+}
+
+.board-actions {
+  margin-top: 0.6rem;
+}
+
+.board-actions .meta {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.board-actions button {
+  margin-left: auto;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.8rem;
+}
+
+label {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+input,
+textarea,
+button {
+  font: inherit;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  padding: 0.7rem 0.85rem;
+  background: var(--panel);
+  color: var(--text);
+}
+
+textarea {
+  resize: vertical;
+  /* Mirrors the board's fixed-width character grid. */
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+input:focus,
+textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+button {
+  background: var(--accent);
+  color: #1a1206;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+button.ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  font-weight: 400;
+}
+
+.row {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.row input {
+  flex: 1;
+  min-width: 5rem;
+}
+
+.row button {
+  margin-left: auto;
+}
+
+.counter {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+details {
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+  margin-top: 1.5rem;
+}
+
+summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+li button {
+  background: none;
+  color: var(--muted);
+  padding: 0.2rem 0.5rem;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+li .meta {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.error {
+  color: var(--error);
+}
+
+.status {
+  font-size: 0.9rem;
+}
+
+.status.ok {
+  color: var(--ok);
+}
+
+.status.bad {
+  color: var(--error);
+}
