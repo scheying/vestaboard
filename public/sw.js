@@ -1,4 +1,4 @@
-const CACHE = 'vestaboard-v3';
+const CACHE = 'vestaboard-v4';
 const SHELL = [
   '/',
   '/styles.css',

@@ -202,18 +202,23 @@ $('message-form').onsubmit = async (e) => {
   load();
 };
 
-// Manual refresh also clears a backed-off poller.
+// Manual refresh doubles as "exit preview", and restarts a poller that was
+// stopped by either a preview or repeated read failures.
 $('refresh-btn').onclick = () => {
   loadBoard().then(() => {
     if (!pollTimer && !failures) startPolling();
   });
 };
 
+// Show the forecast in the board view rather than as text in the composer:
+// the colour stripes are the point, and they have no textual form. Pauses
+// polling so a live refresh doesn't wipe the preview mid-look.
 $('weather-btn').onclick = async () => {
   try {
-    const { text } = await api('/preview/weather');
-    $('message').value = text;
-    $('count').textContent = text.length;
+    const { layout, model } = await api('/preview/weather');
+    stopPolling();
+    renderBoard(layout, model);
+    $('board-status').textContent = 'Preview · not sent — Refresh to go live';
   } catch (e) {
     showStatus(e.message, false);
   }
