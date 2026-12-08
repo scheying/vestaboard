@@ -37,13 +37,29 @@ export class VestaboardError extends Error {
  * character-code mapping itself, so we never build the 6x22 grid by hand.
  */
 export async function sendText(token: string, text: string): Promise<void> {
+  return send(token, { text });
+}
+
+/**
+ * Push a raw character grid. Needed for anything using colour chips, since
+ * those have no textual representation. The grid must match the board's
+ * dimensions exactly or the API rejects it.
+ */
+export async function sendCharacters(
+  token: string,
+  characters: number[][],
+): Promise<void> {
+  return send(token, { characters });
+}
+
+async function send(token: string, payload: unknown): Promise<void> {
   const res = await fetch(ENDPOINT, {
     method: 'POST',
     headers: {
       'X-Vestaboard-Token': token,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ text }),
+    body: JSON.stringify(payload),
     // Without this the Worker can hang until the platform kills it.
     signal: AbortSignal.timeout(10_000),
   });
