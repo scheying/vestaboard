@@ -1,9 +1,10 @@
 import type { Birthday, Env } from './types';
 import { fitLines, geometryOf } from './board';
 import { localTime } from './time';
-import { fetchForecast, formatForecast } from './weather';
+import { fetchForecast, forecastGrid, formatForecast } from './weather';
 import {
   MIN_SEND_INTERVAL_MS,
+  sendCharacters,
   sendText,
   sleep,
   VestaboardError,
@@ -12,7 +13,10 @@ import {
 interface Job {
   kind: string;
   slot: string;
+  /** Human-readable form, recorded in push_log regardless of how it's sent. */
   text: string;
+  /** When present, sent as a character grid so colour chips survive. */
+  layout?: number[][];
 }
 
 /**
@@ -59,10 +63,12 @@ async function weatherJob(env: Env, date: string): Promise<Job> {
     env.WEATHER_LON,
     env.TIMEZONE,
   );
+  const geo = geometryOf(env);
   return {
     kind: 'weather',
     slot: date,
-    text: formatForecast(forecast, geometryOf(env)),
+    text: formatForecast(forecast, geo),
+    layout: forecastGrid(forecast, geo),
   };
 }
 
@@ -133,7 +139,11 @@ export async function runScheduled(env: Env): Promise<void> {
     if (i > 0) await sleep(MIN_SEND_INTERVAL_MS);
 
     try {
-      await sendText(env.VESTABOARD_KEY, job.text);
+      if (job.layout) {
+        await sendCharacters(env.VESTABOARD_KEY, job.layout);
+      } else {
+        await sendText(env.VESTABOARD_KEY, job.text);
+      }
       console.log(`pushed ${job.kind} for ${job.slot}`);
     } catch (err) {
       const retryable = !(err instanceof VestaboardError) || err.isRetryable;

@@ -1,6 +1,6 @@
 import type { Birthday, Env, Message } from './types';
 import { checkPassword, isAuthorized, issueCookie } from './auth';
-import { fetchForecast, formatForecast } from './weather';
+import { fetchForecast, forecastGrid, formatForecast } from './weather';
 import { readCurrent, sendText, VestaboardError } from './vestaboard';
 import { geometryOf } from './board';
 
@@ -154,15 +154,20 @@ export async function handleApi(
     return json({ ...geo, model: env.BOARD_MODEL, capacity: geo.rows * geo.cols });
   }
 
-  // Renders today's forecast without touching the board — useful for checking
-  // formatting before it goes out at 7am.
+  // Today's forecast as the exact grid the scheduler would push, without
+  // touching the board — so the colours can be checked before 7am.
   if (path === '/preview/weather' && request.method === 'GET') {
     const forecast = await fetchForecast(
       env.WEATHER_LAT,
       env.WEATHER_LON,
       env.TIMEZONE,
     );
-    return json({ text: formatForecast(forecast, geometryOf(env)) });
+    const geo = geometryOf(env);
+    return json({
+      layout: forecastGrid(forecast, geo),
+      text: formatForecast(forecast, geo),
+      model: env.BOARD_MODEL,
+    });
   }
 
   return json({ error: 'Not found' }, { status: 404 });

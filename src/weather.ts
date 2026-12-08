@@ -3,6 +3,17 @@
  * than OpenWeatherMap. https://open-meteo.com/en/docs
  */
 import { fitLines, type Geometry } from './board';
+import {
+  BLUE,
+  FILLED,
+  GREEN,
+  ORANGE,
+  RED,
+  VIOLET,
+  WHITE,
+  YELLOW,
+} from './charcodes';
+import { blankGrid, fillColumn, writeCentered, type Grid } from './grid';
 
 interface Forecast {
   high: number;
@@ -12,22 +23,45 @@ interface Forecast {
 }
 
 // Subset of WMO weather codes, collapsed to what fits on a split-flap board.
-const CONDITIONS: Array<[number[], string]> = [
-  [[0], 'CLEAR'],
-  [[1, 2], 'PARTLY CLOUDY'],
-  [[3], 'OVERCAST'],
-  [[45, 48], 'FOG'],
-  [[51, 53, 55, 56, 57], 'DRIZZLE'],
-  [[61, 63, 65, 66, 67, 80, 81, 82], 'RAIN'],
-  [[71, 73, 75, 77, 85, 86], 'SNOW'],
-  [[95, 96, 99], 'THUNDERSTORM'],
+// Labels are capped at 13 characters — the widest text span left once the
+// two colour stripes take a column each on a 15-wide Note.
+interface Condition {
+  codes: number[];
+  label: string;
+  color: number;
+}
+
+const CONDITIONS: Condition[] = [
+  { codes: [0], label: 'CLEAR', color: YELLOW },
+  { codes: [1, 2], label: 'PARTLY CLOUDY', color: WHITE },
+  { codes: [3], label: 'OVERCAST', color: FILLED },
+  { codes: [45, 48], label: 'FOG', color: WHITE },
+  { codes: [51, 53, 55, 56, 57], label: 'DRIZZLE', color: BLUE },
+  { codes: [61, 63, 65, 66, 67, 80, 81, 82], label: 'RAIN', color: BLUE },
+  { codes: [71, 73, 75, 77, 85, 86], label: 'SNOW', color: WHITE },
+  { codes: [95, 96, 99], label: 'THUNDERSTORM', color: VIOLET },
 ];
 
-function describe(code: number): string {
-  for (const [codes, label] of CONDITIONS) {
-    if (codes.includes(code)) return label;
-  }
-  return 'UNSETTLED';
+const UNKNOWN: Condition = {
+  codes: [],
+  label: 'UNSETTLED',
+  color: FILLED,
+};
+
+function classify(code: number): Condition {
+  return CONDITIONS.find((c) => c.codes.includes(code)) ?? UNKNOWN;
+}
+
+/**
+ * Colour the day's high so the board reads at a glance from across the room —
+ * blue for freezing through red for hot, without needing to parse the digits.
+ */
+function temperatureColor(high: number): number {
+  if (high < 0) return BLUE;
+  if (high < 10) return WHITE;
+  if (high < 20) return GREEN;
+  if (high < 28) return ORANGE;
+  return RED;
 }
 
 export async function fetchForecast(
@@ -65,10 +99,47 @@ export async function fetchForecast(
   };
 }
 
+/**
+ * Lay the forecast out as a character grid:
+ *
+ *   ▌ PARTLY CLOUDY ▐   <- left stripe: condition, right stripe: temperature
+ *   ▌   21C / 12C   ▐
+ *   ▌   RAIN  40%   ▐
+ *
+ * The two stripes carry the meaning at a glance; the text fills in detail.
+ * The rain line is omitted below 20% — "RAIN 0%" on a clear day is noise,
+ * and an empty third row between the stripes reads as deliberate.
+ */
+const RAIN_THRESHOLD = 20;
+export function forecastGrid(f: Forecast, geo: Geometry): Grid {
+  const condition = classify(f.code);
+  const grid = blankGrid(geo);
+
+  const left = 0;
+  const right = geo.cols - 1;
+  fillColumn(grid, left, condition.color);
+  fillColumn(grid, right, temperatureColor(f.high));
+
+  // The full span between the stripes: 13 columns on a Note, which is exactly
+  // what the longest label ("PARTLY CLOUDY") needs. Insetting by a further
+  // column for breathing room would truncate it.
+  const from = left + 1;
+  const to = right - 1;
+
+  writeCentered(grid, 0, condition.label, from, to);
+  writeCentered(grid, 1, `${f.high}C / ${f.low}C`, from, to);
+  if (f.precipitation >= RAIN_THRESHOLD) {
+    writeCentered(grid, 2, `RAIN ${f.precipitation}%`, from, to);
+  }
+
+  return grid;
+}
+
+/** Plain-text rendering, kept for the message log and any non-grid path. */
 export function formatForecast(f: Forecast, geo: Geometry): string {
-  // Kept short deliberately: a Note is only 15 columns wide, so
-  // "HIGH 21C  LOW 12C" would be clipped mid-word.
-  const lines = [describe(f.code), `${f.high}C / ${f.low}C`];
-  if (f.precipitation >= 30) lines.push(`RAIN ${f.precipitation}%`);
+  const lines = [classify(f.code).label, `${f.high}C / ${f.low}C`];
+  if (f.precipitation >= RAIN_THRESHOLD) {
+    lines.push(`RAIN ${f.precipitation}%`);
+  }
   return fitLines(lines, geo);
 }
