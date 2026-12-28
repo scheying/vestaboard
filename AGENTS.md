@@ -41,8 +41,8 @@ There are no automated tests. Run `npm run typecheck`, then try the change with
 
 ## Status (2026-12-28)
 
-- All work is on `feat/cloudflare-worker`. `main` has only the first commit, and
-  no pull request is open.
+- The whole app was built on `feat/cloudflare-worker`, with a pull request into
+  `main`. Check whether it is merged (`gh pr list --state all`) before branching.
 - Built: weather, birthdays, manual messages, live board view, weather preview.
 - Not checked: whether the latest commit is deployed, and whether the production
   secrets and migrations are in place. See "Production" in `README.md`.

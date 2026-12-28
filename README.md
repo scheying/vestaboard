@@ -8,7 +8,7 @@ web app for writing messages by hand. Runs on Cloudflare Workers and D1.
 Needs Node 24 and git.
 
 ```sh
-git clone -b feat/cloudflare-worker https://github.com/scheying/vestaboard.git
+git clone https://github.com/scheying/vestaboard.git
 cd vestaboard
 npm run setup
 npm run dev
