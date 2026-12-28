@@ -1,0 +1,8 @@
+# Local development only. `npm run setup` copies this to .dev.vars (gitignored).
+
+# Password for the local PWA.
+APP_PASSWORD=dev
+
+# The placeholder cannot reach the board. With a real token, local sends show up
+# on the real board.
+VESTABOARD_KEY=placeholder

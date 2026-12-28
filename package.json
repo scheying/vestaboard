@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "setup": "npm ci && ([ -f .dev.vars ] || cp .dev.vars.example .dev.vars) && npm run db:local && npm run typecheck",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit",
