@@ -1,0 +1,47 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vestaboard",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-17",
+  "observability": { "enabled": true },
+
+  // Single hourly trigger. Cron is UTC-only, so the handler converts to
+  // TIMEZONE and decides what (if anything) is due this hour. One trigger
+  // covers every schedule and stays inside the free tier's limit of 3.
+  "triggers": {
+    "crons": ["0 * * * *"]
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "vestaboard",
+      "database_id": "23392aa1-8f83-4408-afd1-da2639fdadb5"
+    }
+  ],
+
+  // The PWA is served straight from ./public. Only /api/* wakes the Worker,
+  // so static requests never burn a Worker invocation.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+
+  "vars": {
+    // Vestaboard Note: 3 rows x 15 columns = 45 characters.
+    // A flagship board is "flagship" / 6 / 22.
+    "BOARD_MODEL": "note",
+    "BOARD_ROWS": "3",
+    "BOARD_COLS": "15",
+
+    "TIMEZONE": "Europe/Berlin",
+    // Hamburg. Change to wherever the board actually hangs.
+    "WEATHER_LAT": "53.5511",
+    "WEATHER_LON": "9.9937",
+    // Local hours (in TIMEZONE) at which each job fires.
+    "WEATHER_HOUR": "7",
+    "BIRTHDAY_HOUR": "8"
+  }
+}

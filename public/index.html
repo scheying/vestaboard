@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#111318" />
+    <title>Vestaboard</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main id="app">
+      <section id="login" hidden>
+        <h1>Vestaboard</h1>
+        <form id="login-form">
+          <input
+            type="password"
+            id="password"
+            placeholder="Password"
+            autocomplete="current-password"
+            required
+          />
+          <button type="submit">Unlock</button>
+        </form>
+        <p class="error" id="login-error" hidden></p>
+      </section>
+
+      <section id="main" hidden>
+        <header>
+          <h1>Vestaboard</h1>
+        </header>
+
+        <section class="board-wrap">
+          <div id="board" class="board" aria-label="What the board is showing now"></div>
+          <div class="row board-actions">
+            <span class="meta" id="board-status">Reading board…</span>
+            <button type="button" id="refresh-btn" class="ghost">Refresh</button>
+          </div>
+        </section>
+
+        <form id="message-form">
+          <label for="message">Send a message</label>
+          <textarea
+            id="message"
+            rows="3"
+            maxlength="45"
+            placeholder="Type something for the board"
+            required
+          ></textarea>
+          <div class="row">
+            <span class="counter"><span id="count">0</span>/<span id="capacity">45</span></span>
+            <button type="button" id="weather-btn" class="ghost">Preview weather</button>
+            <button type="submit">Push to board</button>
+          </div>
+        </form>
+        <p class="status" id="message-status" hidden></p>
+
+        <details>
+          <summary>Birthdays</summary>
+          <form id="birthday-form">
+            <input type="text" id="bd-name" placeholder="Name" required />
+            <div class="row">
+              <input type="number" id="bd-day" placeholder="Day" min="1" max="31" required />
+              <input type="number" id="bd-month" placeholder="Month" min="1" max="12" required />
+              <input type="number" id="bd-year" placeholder="Year (optional)" min="1900" max="2100" />
+            </div>
+            <button type="submit">Add</button>
+          </form>
+          <ul id="birthday-list"></ul>
+        </details>
+
+        <details>
+          <summary>Recent</summary>
+          <ul id="message-list"></ul>
+        </details>
+      </section>
+    </main>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
